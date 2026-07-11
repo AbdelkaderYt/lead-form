@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Lead Qualification Form
 
-## Getting Started
+Typeform-style multi-step lead form that embeds as an overlay on the
+Innovative Flows WordPress site. Built with Next.js, deployed on Vercel.
 
-First, run the development server:
+## Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `http://localhost:3000` — demo page with a "Get Started" button that opens the overlay (mirrors how it'll behave on WordPress).
+- `http://localhost:3000/form` — the form itself, normally only loaded inside the overlay's iframe.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.local.example` to `.env.local` and set `LEAD_FORM_WEBHOOK_URL`
+to your n8n webhook. It defaults to the test webhook if unset.
 
-## Learn More
+**Note:** n8n test webhook URLs (`/webhook-test/...`) only fire while the
+workflow editor is open and listening. Before going live, activate the
+n8n workflow and set `LEAD_FORM_WEBHOOK_URL` to the production
+`/webhook/...` URL in Vercel's project environment variables.
 
-To learn more about Next.js, take a look at the following resources:
+## Embedding on WordPress
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+After deploying to Vercel, add this once (footer or a Custom HTML block):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```html
+<script src="https://<your-vercel-domain>/embed.js" defer></script>
+```
+
+Then add the class `lead-form-trigger` to any button that should open the
+form overlay, e.g.:
+
+```html
+<button class="lead-form-trigger">Get Started</button>
+```
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Check out the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
