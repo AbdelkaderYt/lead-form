@@ -1,10 +1,15 @@
-const WEBHOOK_URL =
-  process.env.LEAD_FORM_WEBHOOK_URL ||
-  "https://n8n.innovativeflows.com/webhook-test/905d7217-db43-4101-9b05-4d48915dfa0e";
+const WEBHOOK_URL = process.env.LEAD_FORM_WEBHOOK_URL;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request) {
+  if (!WEBHOOK_URL) {
+    return Response.json(
+      { error: "LEAD_FORM_WEBHOOK_URL is not configured" },
+      { status: 500 }
+    );
+  }
+
   const data = await request.json();
 
   const required = ["firstName", "lastName", "email", "phone", "goal", "budget", "timeline", "description"];

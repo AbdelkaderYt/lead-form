@@ -12,11 +12,12 @@
     overlay.setAttribute("id", "lead-form-overlay");
     overlay.style.cssText =
       "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,0.5);" +
+      "backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);" +
       "display:flex;align-items:center;justify-content:center;padding:16px;";
 
     var frameWrap = document.createElement("div");
     frameWrap.style.cssText =
-      "position:relative;width:100%;max-width:640px;height:min(90vh,720px);" +
+      "position:relative;width:100%;max-width:920px;height:min(90vh,720px);" +
       "background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);";
 
     var closeBtn = document.createElement("button");
@@ -55,7 +56,7 @@
   });
 
   document.addEventListener("click", function (e) {
-    var trigger = e.target.closest(".lead-form-trigger");
+    var trigger = e.target.closest(".lead-form-trigger, a[href='#lead-form']");
     if (trigger) {
       e.preventDefault();
       openOverlay();

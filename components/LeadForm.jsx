@@ -1,6 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import {
+  User,
+  Mail,
+  Phone,
+  Building2,
+  Globe,
+  ShieldCheck,
+  Star,
+  ArrowRight,
+  Lock,
+  PlayCircle,
+} from "lucide-react";
 
 const YOUTUBE_URL = "https://youtube.com/@innovativeflows";
 
@@ -24,7 +36,15 @@ const TIMELINE_OPTIONS = [
   "Flexible, no rush",
 ];
 
-const TOTAL_STEPS = 5;
+const STEPS = [
+  { label: "Basics", heading: "Let's start with the basics" },
+  { label: "Goal", heading: "What are you looking to get done?" },
+  { label: "Budget", heading: "What's your budget for this project?" },
+  { label: "Timeline", heading: "When do you need this done?" },
+  { label: "Details", heading: "What does your business do?" },
+];
+
+const TOTAL_STEPS = STEPS.length;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[0-9+\-\s()]{7,20}$/;
@@ -35,14 +55,46 @@ function postToParent(type, payload) {
   }
 }
 
-function Progress({ step }) {
-  const pct = ((step + 1) / TOTAL_STEPS) * 100;
+function SegmentedProgress({ step }) {
   return (
-    <div className="h-1.5 w-full bg-neutral-200 rounded-full overflow-hidden">
-      <div
-        className="h-full bg-neutral-900 transition-all duration-300 ease-out"
-        style={{ width: `${pct}%` }}
-      />
+    <div className="flex gap-1.5">
+      {STEPS.map((_, i) => (
+        <div key={i} className="h-1.5 flex-1 rounded-full bg-neutral-200 overflow-hidden">
+          <div
+            className={`h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all duration-500 ease-out ${
+              i <= step ? "w-full" : "w-0"
+            }`}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function QualificationCard({ step }) {
+  return (
+    <div className="rounded-2xl bg-white/5 border border-white/10 p-5">
+      <p className="text-sm font-medium text-white/80 mb-4">Your qualification progress</p>
+      <div className="flex justify-between gap-1">
+        {STEPS.map((s, i) => {
+          const completed = i < step;
+          const current = i === step;
+          return (
+            <div key={s.label} className="flex flex-col items-center flex-1 min-w-0">
+              <Star
+                size={24}
+                className={`shrink-0 transition-all duration-500 ease-out ${
+                  completed
+                    ? "fill-emerald-400 text-emerald-400 scale-110"
+                    : current
+                    ? "text-indigo-400 scale-105"
+                    : "text-white/25"
+                }`}
+              />
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -55,10 +107,10 @@ function OptionList({ options, value, onSelect }) {
           key={option}
           type="button"
           onClick={() => onSelect(option)}
-          className={`text-left px-5 py-4 rounded-xl border transition-colors ${
+          className={`text-left px-5 py-4 rounded-xl border-2 transition-colors ${
             value === option
-              ? "border-neutral-900 bg-neutral-900 text-white"
-              : "border-neutral-300 hover:border-neutral-500"
+              ? "border-indigo-600 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200"
+              : "border-neutral-200 hover:border-indigo-400 text-neutral-800"
           }`}
         >
           {option}
@@ -68,12 +120,13 @@ function OptionList({ options, value, onSelect }) {
   );
 }
 
-function Field({ label, required, error, children }) {
+function Field({ label, required, optional, error, children }) {
   return (
     <label className="block">
-      <span className="text-sm font-medium text-neutral-700">
+      <span className="text-sm font-medium text-neutral-900">
         {label}
         {required && <span className="text-red-500"> *</span>}
+        {optional && <span className="text-neutral-400 font-normal"> (optional)</span>}
       </span>
       {children}
       {error && <span className="text-sm text-red-500 mt-1 block">{error}</span>}
@@ -81,8 +134,10 @@ function Field({ label, required, error, children }) {
   );
 }
 
+const inputWrapClass = "relative mt-1.5";
+const inputIconClass = "absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400";
 const inputClass =
-  "mt-1.5 w-full rounded-lg border border-neutral-300 px-4 py-2.5 outline-none focus:border-neutral-900 transition-colors";
+  "w-full rounded-lg border border-neutral-300 pl-10 pr-4 py-2 outline-none text-neutral-900 placeholder:text-neutral-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 transition-colors";
 
 export default function LeadForm() {
   const [step, setStep] = useState(0);
@@ -100,19 +155,6 @@ export default function LeadForm() {
     timeline: "",
     description: "",
   });
-
-  useEffect(() => {
-    if (status === "disqualified") {
-      postToParent("redirect", { url: YOUTUBE_URL });
-    }
-  }, [status]);
-
-  useEffect(() => {
-    if (status === "success") {
-      const timer = setTimeout(() => postToParent("close"), 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [status]);
 
   function update(field, value) {
     setData((d) => ({ ...d, [field]: value }));
@@ -169,186 +211,258 @@ export default function LeadForm() {
     }
   }
 
-  if (status === "disqualified") {
-    return (
-      <div className="flex flex-col items-center text-center gap-4 py-10">
-        <h2 className="text-2xl font-semibold">Thanks for your interest!</h2>
-        <p className="text-neutral-600 max-w-sm">
-          Right now we focus on projects with a bit more scope. In the
-          meantime, check out our YouTube channel for free tips and
-          tutorials.
-        </p>
-        <a
-          href={YOUTUBE_URL}
-          target="_top"
-          className="mt-2 px-5 py-2.5 rounded-lg bg-neutral-900 text-white"
-        >
-          Visit our YouTube channel
-        </a>
-      </div>
-    );
-  }
-
-  if (status === "success") {
-    return (
-      <div className="flex flex-col items-center text-center gap-3 py-14">
-        <h2 className="text-2xl font-semibold">You&apos;re all set!</h2>
-        <p className="text-neutral-600">
-          Thanks, we received your info and will be in touch shortly.
-        </p>
-      </div>
-    );
-  }
+  const qualificationStep =
+    status === "disqualified" ? 2 : status === "success" ? TOTAL_STEPS : step;
 
   return (
-    <div>
-      <Progress step={step} />
+    <div className="flex h-full w-full">
+      <div className="flex w-[320px] shrink-0 flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,_#1e1b4b,_#020617)] px-9 py-10 relative overflow-hidden">
+        <div className="absolute -top-10 right-0 w-48 h-48 rounded-full bg-indigo-500/30 blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-56 h-56 rounded-full bg-violet-600/20 blur-3xl" />
 
-      <div className="mt-8">
-        {step === 0 && (
-          <div className="flex flex-col gap-4">
-            <h2 className="text-2xl font-semibold mb-2">
-              Let&apos;s start with the basics
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="First name" required error={errors.firstName}>
-                <input
-                  className={inputClass}
-                  value={data.firstName}
-                  onChange={(e) => update("firstName", e.target.value)}
-                />
-              </Field>
-              <Field label="Last name" required error={errors.lastName}>
-                <input
-                  className={inputClass}
-                  value={data.lastName}
-                  onChange={(e) => update("lastName", e.target.value)}
-                />
-              </Field>
-            </div>
-            <Field label="Email address" required error={errors.email}>
-              <input
-                type="email"
-                className={inputClass}
-                value={data.email}
-                onChange={(e) => update("email", e.target.value)}
-              />
-            </Field>
-            <Field label="Phone number" required error={errors.phone}>
-              <input
-                type="tel"
-                className={inputClass}
-                value={data.phone}
-                onChange={(e) => update("phone", e.target.value)}
-              />
-            </Field>
-            <Field label="Business name">
-              <input
-                className={inputClass}
-                value={data.business}
-                onChange={(e) => update("business", e.target.value)}
-              />
-            </Field>
-            <Field label="Website">
-              <input
-                className={inputClass}
-                value={data.website}
-                onChange={(e) => update("website", e.target.value)}
-              />
-            </Field>
-          </div>
-        )}
+        <div className="relative">
+          <h1 className="text-[26px] font-bold text-white leading-snug">
+            Let&apos;s see if we&apos;re
+            <br />
+            <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">
+              a great fit.
+            </span>
+          </h1>
+          <p className="text-white/60 mt-3 text-sm leading-relaxed">
+            Answer a few quick questions so we can understand your needs and see how we can help.
+          </p>
 
-        {step === 1 && (
-          <div>
-            <h2 className="text-2xl font-semibold">
-              What are you looking to get done?
-            </h2>
-            <OptionList
-              options={GOAL_OPTIONS}
-              value={data.goal}
-              onSelect={(v) => update("goal", v)}
-            />
+          <div className="mt-7">
+            <QualificationCard step={qualificationStep} />
           </div>
-        )}
+        </div>
 
-        {step === 2 && (
-          <div>
-            <h2 className="text-2xl font-semibold">
-              What&apos;s your budget for this project?
-            </h2>
-            <OptionList
-              options={BUDGET_OPTIONS}
-              value={data.budget}
-              onSelect={(v) => update("budget", v)}
-            />
-          </div>
-        )}
-
-        {step === 3 && (
-          <div>
-            <h2 className="text-2xl font-semibold">
-              When do you need this done?
-            </h2>
-            <OptionList
-              options={TIMELINE_OPTIONS}
-              value={data.timeline}
-              onSelect={(v) => update("timeline", v)}
-            />
-          </div>
-        )}
-
-        {step === 4 && (
-          <div>
-            <h2 className="text-2xl font-semibold">
-              What does your business do?
-            </h2>
-            <textarea
-              rows={5}
-              className={`${inputClass} mt-6`}
-              value={data.description}
-              onChange={(e) => update("description", e.target.value)}
-            />
-            {errors.description && (
-              <span className="text-sm text-red-500 mt-1 block">
-                {errors.description}
-              </span>
-            )}
-            {status === "error" && (
-              <p className="text-sm text-red-500 mt-2">
-                Something went wrong submitting your info. Please try again.
-              </p>
-            )}
-          </div>
-        )}
+        <div className="relative flex items-center gap-2 text-white/50 text-xs">
+          <ShieldCheck size={16} className="shrink-0" />
+          <span>Your information is secure and will never be shared.</span>
+        </div>
       </div>
 
-      <div className="flex justify-between mt-10">
-        <button
-          type="button"
-          onClick={goBack}
-          disabled={step === 0}
-          className="px-4 py-2 text-neutral-600 disabled:opacity-0"
-        >
-          Back
-        </button>
-        {step < TOTAL_STEPS - 1 ? (
-          <button
-            type="button"
-            onClick={goNext}
-            className="px-6 py-2.5 rounded-lg bg-neutral-900 text-white"
-          >
-            Next
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={submit}
-            disabled={status === "submitting"}
-            className="px-6 py-2.5 rounded-lg bg-neutral-900 text-white disabled:opacity-60"
-          >
-            {status === "submitting" ? "Submitting..." : "Submit"}
-          </button>
+      <div className="flex-1 min-w-0 flex flex-col p-6 sm:p-8 overflow-y-auto relative">
+        {status === "disqualified" && (
+          <div className="flex-1 flex flex-col items-center justify-center text-center gap-4 py-10">
+            <div className="w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center">
+              <PlayCircle size={28} className="text-indigo-600" />
+            </div>
+            <h2 className="text-2xl font-semibold text-neutral-900">
+              We might not be the right fit just yet
+            </h2>
+            <p className="text-neutral-600 max-w-sm">
+              Based on your answers, it doesn&apos;t look like we&apos;re the right fit at
+              the moment. In the meantime, check out our YouTube channel — we
+              share a lot of free resources there that you may find valuable.
+            </p>
+            <a
+              href={YOUTUBE_URL}
+              target="_top"
+              className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200 hover:brightness-110 transition"
+            >
+              Visit our YouTube channel
+              <ArrowRight size={18} />
+            </a>
+          </div>
+        )}
+
+        {status === "success" && (
+          <div className="flex-1 flex flex-col items-center justify-center text-center gap-4 py-10">
+            <div className="w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center">
+              <ShieldCheck size={28} className="text-emerald-500" />
+            </div>
+            <h2 className="text-2xl font-semibold text-neutral-900">
+              Thanks for your submission!
+            </h2>
+            <p className="text-neutral-600 max-w-sm">
+              We&apos;ve sent an email with your next steps. If you don&apos;t
+              see it in your inbox, please check your spam folder.
+            </p>
+            <p className="text-neutral-500 text-sm max-w-sm">
+              If you find it there, kindly move it to your inbox so you
+              don&apos;t miss future updates from us.
+            </p>
+            <button
+              type="button"
+              onClick={() => postToParent("close")}
+              className="mt-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200 hover:brightness-110 transition"
+            >
+              Close
+            </button>
+          </div>
+        )}
+
+        {status !== "disqualified" && status !== "success" && (
+          <>
+            <p className="text-sm font-medium text-indigo-600 mb-2">
+              Step {step + 1} of {TOTAL_STEPS}
+            </p>
+            <SegmentedProgress step={step} />
+
+            <div className="mt-5 flex-1">
+              <h2 className="text-2xl font-semibold text-neutral-900 mb-2">
+                {STEPS[step].heading}
+              </h2>
+
+              {step === 0 && (
+                <div className="flex flex-col gap-3 mt-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <Field label="First name" required error={errors.firstName}>
+                      <div className={inputWrapClass}>
+                        <User size={18} className={inputIconClass} />
+                        <input
+                          className={inputClass}
+                          placeholder="First name"
+                          value={data.firstName}
+                          onChange={(e) => update("firstName", e.target.value)}
+                        />
+                      </div>
+                    </Field>
+                    <Field label="Last name" required error={errors.lastName}>
+                      <div className={inputWrapClass}>
+                        <User size={18} className={inputIconClass} />
+                        <input
+                          className={inputClass}
+                          placeholder="Last name"
+                          value={data.lastName}
+                          onChange={(e) => update("lastName", e.target.value)}
+                        />
+                      </div>
+                    </Field>
+                  </div>
+                  <Field label="Email address" required error={errors.email}>
+                    <div className={inputWrapClass}>
+                      <Mail size={18} className={inputIconClass} />
+                      <input
+                        type="email"
+                        className={inputClass}
+                        placeholder="you@example.com"
+                        value={data.email}
+                        onChange={(e) => update("email", e.target.value)}
+                      />
+                    </div>
+                  </Field>
+                  <Field label="Phone number" required error={errors.phone}>
+                    <div className={inputWrapClass}>
+                      <Phone size={18} className={inputIconClass} />
+                      <input
+                        type="tel"
+                        className={inputClass}
+                        placeholder="(123) 456-7890"
+                        value={data.phone}
+                        onChange={(e) => update("phone", e.target.value)}
+                      />
+                    </div>
+                  </Field>
+                  <Field label="Business name" optional>
+                    <div className={inputWrapClass}>
+                      <Building2 size={18} className={inputIconClass} />
+                      <input
+                        className={inputClass}
+                        placeholder="Your business name"
+                        value={data.business}
+                        onChange={(e) => update("business", e.target.value)}
+                      />
+                    </div>
+                  </Field>
+                  <Field label="Website" optional>
+                    <div className={inputWrapClass}>
+                      <Globe size={18} className={inputIconClass} />
+                      <input
+                        className={inputClass}
+                        placeholder="https://yourwebsite.com"
+                        value={data.website}
+                        onChange={(e) => update("website", e.target.value)}
+                      />
+                    </div>
+                  </Field>
+                </div>
+              )}
+
+              {step === 1 && (
+                <OptionList
+                  options={GOAL_OPTIONS}
+                  value={data.goal}
+                  onSelect={(v) => update("goal", v)}
+                />
+              )}
+
+              {step === 2 && (
+                <OptionList
+                  options={BUDGET_OPTIONS}
+                  value={data.budget}
+                  onSelect={(v) => update("budget", v)}
+                />
+              )}
+
+              {step === 3 && (
+                <OptionList
+                  options={TIMELINE_OPTIONS}
+                  value={data.timeline}
+                  onSelect={(v) => update("timeline", v)}
+                />
+              )}
+
+              {step === 4 && (
+                <div className="mt-6">
+                  <textarea
+                    rows={5}
+                    className={`${inputClass} pl-4`}
+                    placeholder="Tell us a bit about your business..."
+                    value={data.description}
+                    onChange={(e) => update("description", e.target.value)}
+                  />
+                  {errors.description && (
+                    <span className="text-sm text-red-500 mt-1 block">
+                      {errors.description}
+                    </span>
+                  )}
+                  {status === "error" && (
+                    <p className="text-sm text-red-500 mt-2">
+                      Something went wrong submitting your info. Please try again.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-between items-center mt-6">
+              <button
+                type="button"
+                onClick={goBack}
+                disabled={step === 0}
+                className="px-4 py-2 text-neutral-600 disabled:opacity-0"
+              >
+                Back
+              </button>
+              {step < TOTAL_STEPS - 1 ? (
+                <button
+                  type="button"
+                  onClick={goNext}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200 hover:brightness-110 transition"
+                >
+                  Continue
+                  <ArrowRight size={18} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={submit}
+                  disabled={status === "submitting"}
+                  className="px-6 py-2.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200 hover:brightness-110 transition disabled:opacity-60"
+                >
+                  {status === "submitting" ? "Submitting..." : "Submit"}
+                </button>
+              )}
+            </div>
+
+            <p className="flex items-center justify-center gap-1.5 text-xs text-neutral-400 mt-3">
+              <Lock size={12} />
+              Takes about 2 minutes to complete
+            </p>
+          </>
         )}
       </div>
     </div>
