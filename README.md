@@ -1,7 +1,6 @@
 # Lead Qualification Form
 
-Typeform-style multi-step lead form that embeds as an overlay on the
-Innovative Flows WordPress site. Built with Next.js, deployed on Vercel.
+Typeform-style multi-step lead form that embeds as an overlay in your website. Built with Next.js, deployed on Vercel.
 
 ## Development
 
