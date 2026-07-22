@@ -21,7 +21,7 @@ workflow editor is open and listening. Before going live, activate the
 n8n workflow and set `LEAD_FORM_WEBHOOK_URL` to the production
 `/webhook/...` URL in Vercel's project environment variables.
 
-## Embedding on WordPress
+## Embedding on your website
 
 After deploying to Vercel, add this once (footer or a Custom HTML block):
 
