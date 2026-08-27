@@ -4,21 +4,26 @@
   var formUrl = origin + "/form";
 
   var overlay = null;
+  var styleEl = document.createElement("style");
+  styleEl.textContent =
+    "#lead-form-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,0.5);" +
+    "backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);" +
+    "display:flex;align-items:center;justify-content:center;padding:16px;}" +
+    "#lead-form-overlay .lead-form-frame{position:relative;width:100%;max-width:920px;" +
+    "height:min(90vh,720px);background:#fff;border-radius:16px;overflow:hidden;" +
+    "box-shadow:0 20px 60px rgba(0,0,0,0.3);}" +
+    "@media (max-width:640px){#lead-form-overlay{padding:0;}" +
+    "#lead-form-overlay .lead-form-frame{max-width:100%;height:100%;border-radius:0;}}";
+  document.head.appendChild(styleEl);
 
   function openOverlay() {
     if (overlay) return;
 
     overlay = document.createElement("div");
     overlay.setAttribute("id", "lead-form-overlay");
-    overlay.style.cssText =
-      "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,0.5);" +
-      "backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);" +
-      "display:flex;align-items:center;justify-content:center;padding:16px;";
 
     var frameWrap = document.createElement("div");
-    frameWrap.style.cssText =
-      "position:relative;width:100%;max-width:920px;height:min(90vh,720px);" +
-      "background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);";
+    frameWrap.className = "lead-form-frame";
 
     var closeBtn = document.createElement("button");
     closeBtn.setAttribute("aria-label", "Close");

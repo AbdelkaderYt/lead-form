@@ -215,35 +215,35 @@ export default function LeadForm() {
     status === "disqualified" ? 2 : status === "success" ? TOTAL_STEPS : step;
 
   return (
-    <div className="flex h-full w-full">
-      <div className="flex w-[320px] shrink-0 flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,_#1e1b4b,_#020617)] px-9 py-10 relative overflow-hidden">
+    <div className="flex flex-col sm:flex-row h-full w-full overflow-y-auto sm:overflow-visible">
+      <div className="flex sm:w-[320px] shrink-0 flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,_#1e1b4b,_#020617)] px-6 py-6 sm:px-9 sm:py-10 relative overflow-hidden">
         <div className="absolute -top-10 right-0 w-48 h-48 rounded-full bg-indigo-500/30 blur-3xl" />
         <div className="absolute bottom-0 left-0 w-56 h-56 rounded-full bg-violet-600/20 blur-3xl" />
 
         <div className="relative">
-          <h1 className="text-[26px] font-bold text-white leading-snug">
+          <h1 className="text-xl sm:text-[26px] font-bold text-white leading-snug">
             Let&apos;s see if we&apos;re
-            <br />
+            <br className="hidden sm:block" />{" "}
             <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">
               a great fit.
             </span>
           </h1>
-          <p className="text-white/60 mt-3 text-sm leading-relaxed">
+          <p className="hidden sm:block text-white/60 mt-3 text-sm leading-relaxed">
             Answer a few quick questions so we can understand your needs and see how we can help.
           </p>
 
-          <div className="mt-7">
+          <div className="mt-4 sm:mt-7 hidden sm:block">
             <QualificationCard step={qualificationStep} />
           </div>
         </div>
 
-        <div className="relative flex items-center gap-2 text-white/50 text-xs">
+        <div className="relative hidden sm:flex items-center gap-2 text-white/50 text-xs">
           <ShieldCheck size={16} className="shrink-0" />
           <span>Your information is secure and will never be shared.</span>
         </div>
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col p-6 sm:p-8 overflow-y-auto relative">
+      <div className="flex-1 min-w-0 flex flex-col p-5 sm:p-8 sm:overflow-y-auto relative">
         {status === "disqualified" && (
           <div className="flex-1 flex flex-col items-center justify-center text-center gap-4 py-10">
             <div className="w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center">
@@ -308,7 +308,7 @@ export default function LeadForm() {
 
               {step === 0 && (
                 <div className="flex flex-col gap-3 mt-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Field label="First name" required error={errors.firstName}>
                       <div className={inputWrapClass}>
                         <User size={18} className={inputIconClass} />
